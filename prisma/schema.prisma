@@ -1,0 +1,2772 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model admins {
+  id             Int           @id @db.UnsignedInt
+  name           String
+  email          String        @unique(map: "admins_email_unique")
+  password       String
+  is_super       Boolean       @default(false)
+  remember_token String?       @db.VarChar(100)
+  status         admins_status @default(Active)
+  created_at     DateTime?     @db.Timestamp(0)
+  updated_at     DateTime?     @db.Timestamp(0)
+}
+
+model adult_uploaded_visa_documents {
+  id                   Int      @id
+  application_id       String   @db.VarChar(255)
+  visa_document        String?  @db.Text
+  insurance_document   String?  @db.Text
+  created_at           DateTime @default(now()) @db.Timestamp(0)
+  updated_at           DateTime @default(now()) @db.Timestamp(0)
+  document_uploaded_at String?  @db.VarChar(255)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model age_groups {
+  id      Int               @id
+  min_age Int?
+  max_age Int?
+  status  age_groups_status
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model age_masters {
+  id         Int                @id
+  age_master String             @db.VarChar(100)
+  created_at DateTime           @default(now()) @db.Timestamp(0)
+  updated_at DateTime           @default(now()) @db.Timestamp(0)
+  status     age_masters_status @default(dbgenerated("0"))
+}
+
+model agent_airport_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model agent_airport_application {
+  id               Int       @id
+  agent_id         Int?
+  application_id   String?   @db.VarChar(255)
+  country_id       Int?
+  airline_id       Int?
+  date_of_journey  DateTime? @db.DateTime(0)
+  total_cost       Int?
+  arrival          String?   @db.VarChar(255)
+  airport_terminal String?   @db.VarChar(255)
+  nationality      String?   @db.VarChar(255)
+  status           Int?      @default(1)
+  created_at       DateTime  @default(now()) @db.Timestamp(0)
+  updated_at       DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model agent_airport_application_orders {
+  id                         Int                                           @id
+  agent_id                   Int?
+  application_id             String?                                       @db.VarChar(255)
+  main_member_application_id Int?
+  no_of_applicant            Int?
+  package_id                 Int?
+  country_id                 Int?
+  package_budget_id          Int?
+  total_cost_paid            Int?
+  invoice_id                 String?                                       @db.VarChar(255)
+  invoice_name               String?                                       @db.VarChar(255)
+  service_charge             Int?
+  status                     agent_airport_application_orders_status       @default(Process)
+  created_at                 DateTime                                      @default(now()) @db.Timestamp(0)
+  main_application_id        String?                                       @db.VarChar(255)
+  payment_type               agent_airport_application_orders_payment_type @default(Wallet)
+  payment_status             String?                                       @db.VarChar(255)
+}
+
+model agent_airport_main_application_members {
+  id                         Int                                                 @id
+  application_id             String?                                             @db.VarChar(255)
+  agent_id                   Int?
+  package_id                 Int?
+  package_name               String?                                             @db.VarChar(255)
+  package_inclusion          String?                                             @db.MediumText
+  package_exclusion          String?                                             @db.MediumText
+  package_description        String?                                             @db.MediumText
+  budget                     String?                                             @db.VarChar(255)
+  application_member_name    String?                                             @db.VarChar(255)
+  application_member_email   String?                                             @db.VarChar(255)
+  application_member_contact String?                                             @db.VarChar(255)
+  booking_date               DateTime?                                           @db.DateTime(0)
+  est_end_date               DateTime?                                           @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  number_of_applicant        Int?
+  nationality                String?                                             @db.VarChar(255)
+  status                     agent_airport_main_application_members_status       @default(Pending)
+  created_at                 DateTime                                            @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime                                            @default(now()) @db.Timestamp(0)
+  country_id                 Int?
+  main_application_id        String?                                             @db.VarChar(255)
+  payment_type               agent_airport_main_application_members_payment_type @default(Wallet)
+  payment_status             String?                                             @db.VarChar(255)
+}
+
+model agent_application {
+  id                         Int                            @id
+  application_id             String                         @unique(map: "application_id") @db.VarChar(255)
+  agent_id                   Int
+  country_id                 Int
+  master_age_id              Int
+  purpose_of_travel_id       Int
+  visa_type_id               Int
+  insurance_type_id          Int
+  processing_category_id     Int
+  nationality_id             Int
+  adult_visa_charge          String?                        @db.VarChar(55)
+  visa_cost                  String?                        @db.VarChar(55)
+  currency                   String?                        @db.VarChar(50)
+  country_roe                String?                        @db.VarChar(55)
+  normal_cost_male_ecr       Int?
+  normal_cost_male_ecnr      Int?
+  normal_cost_female_ecr     Int?
+  normal_cost_female_ecnr    Int?
+  express_cost               Int?
+  super_express_cost         Int?
+  insurance_cost             Int?
+  service_charge             Int?
+  total_cost                 Int?
+  total_service_charge       Int?
+  emigiration_check_required String?                        @db.VarChar(55)
+  pancard_required           String?                        @db.VarChar(55)
+  status                     agent_application_status?      @default(Active)
+  created_at                 DateTime?                      @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime?                      @db.Timestamp(0)
+  payment_type               agent_application_payment_type @default(Pending)
+  payment_status             String?                        @default("0") @db.VarChar(255)
+  payment_date               DateTime                       @default(now()) @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model agent_application_orders {
+  id                         Int                                   @id
+  agent_id                   Int
+  application_id             String                                @unique(map: "application_id") @db.VarChar(255)
+  main_member_application_id Int
+  invoice_id                 String                                @db.VarChar(255)
+  main_application_id        String?                               @db.VarChar(255)
+  invoice_name               String                                @db.VarChar(255)
+  no_of_applicant            Int
+  child_applicant            Int?
+  adt_visa_charge            Int
+  adt_processing_cate_charge Int?
+  adt_insurance_cost_charge  Int?
+  adt_service_charge         Int?
+  adt_vfs_charge             Int?
+  adult_gst_charge           Int?
+  child_visa_charge          Int?
+  chd_processing_cate_charge Int?
+  chd_insurance_charge       Int?
+  child_service_charge       Int?
+  chd_vfs_charge             Int?
+  child_gst_charge           Int?
+  total_cost_paid            Int
+  visa_upload_file           String?                               @db.VarChar(255)
+  status                     agent_application_orders_status       @default(Process)
+  created_at                 DateTime                              @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime                              @default(now()) @db.Timestamp(0)
+  payment_type               agent_application_orders_payment_type @default(Wallet)
+  payment_status             String?                               @db.VarChar(255)
+  is_refunded                agent_application_orders_is_refunded  @default(dbgenerated("0"))
+  refund_query               String?                               @db.MediumText
+  refund_ammount             String?                               @db.VarChar(255)
+  total_service_charge       Int
+}
+
+model agent_banners {
+  id           Int                   @id
+  name         String                @db.VarChar(255)
+  slug         String?               @db.VarChar(255)
+  banner_image String?               @db.VarChar(255)
+  status       agent_banners_status? @default(Active)
+  created_at   DateTime?             @default(now()) @db.Timestamp(0)
+  updated_at   DateTime?             @db.Timestamp(0)
+}
+
+model agent_credit_wallet_request {
+  id          Int                                @id
+  agent_id    Int?
+  amount      Int?
+  description String?                            @db.VarChar(1000)
+  status      agent_credit_wallet_request_status @default(Waiting)
+  created_at  DateTime                           @default(now()) @db.Timestamp(0)
+  updated_at  DateTime                           @default(now()) @db.Timestamp(0)
+}
+
+model agent_main_application_members {
+  id                         Int      @id
+  application_id             String   @unique(map: "application_id") @db.VarChar(255)
+  reference_id               String   @db.VarChar(255)
+  agent_id                   Int
+  visa_type_id               Int
+  insurance_id               Int
+  ecr_yes_no                 String?  @db.VarChar(55)
+  pancard_yes_no             String?  @db.VarChar(55)
+  processing_category_id     Int
+  purpose_of_travel_id       Int
+  visa_country               Int
+  application_member_email   String   @db.VarChar(255)
+  application_member_contact String   @db.VarChar(255)
+  est_start_date             String   @db.VarChar(255)
+  est_end_date               String   @db.VarChar(255)
+  application_visa_type      Int
+  nationality                String?  @db.VarChar(255)
+  created_at                 DateTime @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime @default(now()) @db.Timestamp(0)
+}
+
+model agent_offer_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model agent_offer_application_orders {
+  id                         Int                                         @id
+  agent_id                   Int?
+  application_id             String?                                     @db.VarChar(255)
+  main_member_application_id Int?
+  no_of_applicant            Int?
+  package_id                 Int?
+  country_id                 Int?
+  package_budget_id          Int?
+  total_cost_paid            Int?
+  invoice_id                 String?                                     @db.VarChar(255)
+  invoice_name               String?                                     @db.VarChar(255)
+  service_charge             Int?
+  status                     agent_offer_application_orders_status       @default(Process)
+  created_at                 DateTime                                    @default(now()) @db.Timestamp(0)
+  main_application_id        String?                                     @db.VarChar(255)
+  payment_type               agent_offer_application_orders_payment_type @default(Wallet)
+  payment_status             String?                                     @db.VarChar(255)
+}
+
+model agent_offer_main_application_members {
+  id                         Int                                               @id
+  application_id             String?                                           @db.VarChar(255)
+  agent_id                   Int?
+  package_id                 Int?
+  package_name               String?                                           @db.VarChar(255)
+  package_inclusion          String?                                           @db.MediumText
+  package_exclusion          String?                                           @db.MediumText
+  package_description        String?                                           @db.MediumText
+  application_member_name    String?                                           @db.VarChar(255)
+  application_member_email   String?                                           @db.VarChar(255)
+  application_member_contact String?                                           @db.VarChar(255)
+  booking_date               DateTime?                                         @db.DateTime(0)
+  est_end_date               DateTime?                                         @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  number_of_applicant        Int?
+  nationality                String?                                           @db.VarChar(255)
+  status                     agent_offer_main_application_members_status       @default(Pending)
+  created_at                 DateTime                                          @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime                                          @default(now()) @db.Timestamp(0)
+  country_id                 Int?
+  main_application_id        String?                                           @db.VarChar(255)
+  payment_type               agent_offer_main_application_members_payment_type @default(Wallet)
+  payment_status             String?                                           @db.VarChar(255)
+}
+
+model agent_otb_applicant_members {
+  id                   Int       @id
+  application_id       Int?
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(255)
+  birthdate            DateTime? @db.DateTime(0)
+  pnr_no               String?   @db.VarChar(255)
+  pan_card_no          String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  visa_file_upload     String?   @db.VarChar(255)
+  from_ticket_file     String?   @db.VarChar(255)
+  to_ticket_file       String?   @db.VarChar(255)
+  supporting_doc_1     String?   @db.VarChar(255)
+  supporting_doc_2     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model agent_otb_application {
+  id              Int                                @id
+  agent_id        Int?
+  application_id  String?                            @db.VarChar(255)
+  country_id      Int?
+  country_cost    Int?
+  airline_id      Int?
+  airline_cost    Int?
+  date_of_journey DateTime?                          @db.DateTime(0)
+  total_cost      Int?
+  status          Int?                               @default(1)
+  created_at      DateTime                           @default(now()) @db.Timestamp(0)
+  updated_at      DateTime                           @default(now()) @db.Timestamp(0)
+  payment_type    agent_otb_application_payment_type @default(Offline)
+  payment_status  String?                            @db.VarChar(255)
+  payment_date    DateTime                           @default(now()) @db.Timestamp(0)
+}
+
+model agent_otb_application_orders {
+  id                         Int                                       @id
+  agent_id                   Int?
+  application_id             Int?
+  main_member_application_id Int?
+  no_of_applicant            Int?
+  total_cost_paid            Int?
+  invoice_id                 String?                                   @db.VarChar(255)
+  invoice_name               String?                                   @db.VarChar(255)
+  status                     agent_otb_application_orders_status       @default(Process)
+  service_charge             Int?
+  created_at                 DateTime                                  @default(now()) @db.Timestamp(0)
+  main_application_id        String?                                   @db.VarChar(255)
+  payment_type               agent_otb_application_orders_payment_type @default(Wallet)
+  payment_status             String?                                   @db.VarChar(255)
+  country_otb                Int?
+  airline_otb                Int?
+}
+
+model agent_otb_main_application_members {
+  id                         Int       @id
+  application_id             Int?
+  agent_id                   Int?
+  otb_country                Int?
+  otb_airline                Int?
+  date_of_journey            DateTime? @db.DateTime(0)
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model agent_package_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model agent_package_application_orders {
+  id                         Int                                     @id
+  agent_id                   Int?
+  application_id             String?                                 @db.VarChar(255)
+  main_member_application_id Int?
+  no_of_applicant            Int?
+  package_id                 Int?
+  country_id                 Int?
+  package_budget_id          Int?
+  total_cost_paid            Int?
+  invoice_id                 String?                                 @db.VarChar(255)
+  invoice_name               String?                                 @db.VarChar(255)
+  service_charge             Int?
+  status                     agent_package_application_orders_status @default(Process)
+  created_at                 DateTime                                @default(now()) @db.Timestamp(0)
+}
+
+model agent_package_main_application_members {
+  id                         Int                                           @id
+  application_id             String?                                       @db.VarChar(255)
+  agent_id                   Int?
+  package_id                 Int?
+  package_name               String?                                       @db.VarChar(255)
+  package_inclusion          String?                                       @db.MediumText
+  package_exclusion          String?                                       @db.MediumText
+  package_description        String?                                       @db.MediumText
+  budget                     String?                                       @db.VarChar(255)
+  application_member_name    String?                                       @db.VarChar(255)
+  application_member_email   String?                                       @db.VarChar(255)
+  application_member_contact String?                                       @db.VarChar(255)
+  booking_date               DateTime?                                     @db.DateTime(0)
+  est_end_date               DateTime?                                     @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  number_of_applicant        Int?
+  nationality                String?                                       @db.VarChar(255)
+  status                     agent_package_main_application_members_status @default(Pending)
+  created_at                 DateTime                                      @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime                                      @default(now()) @db.Timestamp(0)
+  country_id                 Int?
+}
+
+model agent_paper_visa_application {
+  id             Int      @id
+  agent_id       Int?
+  application_id Int?
+  country_id     Int?
+  name           String?  @db.VarChar(255)
+  email          String?  @db.VarChar(255)
+  phone          String?  @db.VarChar(255)
+  message        String?  @db.MediumText
+  created_at     DateTime @default(now()) @db.Timestamp(0)
+}
+
+model agent_sightseeing_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model agent_sightseeing_application_orders {
+  id                         Int                                               @id
+  agent_id                   Int?
+  application_id             String?                                           @db.VarChar(255)
+  main_member_application_id Int?
+  no_of_applicant            Int?
+  package_id                 Int?
+  country_id                 Int?
+  package_budget_id          Int?
+  total_cost_paid            Int?
+  invoice_id                 String?                                           @db.VarChar(255)
+  invoice_name               String?                                           @db.VarChar(255)
+  service_charge             Int?
+  status                     agent_sightseeing_application_orders_status       @default(Process)
+  created_at                 DateTime                                          @default(now()) @db.Timestamp(0)
+  main_application_id        String?                                           @db.VarChar(255)
+  payment_type               agent_sightseeing_application_orders_payment_type @default(Wallet)
+  payment_status             String                                            @db.VarChar(255)
+}
+
+model agent_sightseeing_main_application_members {
+  id                         Int                                                     @id
+  application_id             String?                                                 @db.VarChar(255)
+  agent_id                   Int?
+  package_id                 Int?
+  package_name               String?                                                 @db.VarChar(255)
+  other_package              String?                                                 @db.VarChar(255)
+  package_inclusion          String?                                                 @db.MediumText
+  package_exclusion          String?                                                 @db.MediumText
+  package_description        String?                                                 @db.MediumText
+  application_member_name    String?                                                 @db.VarChar(255)
+  application_member_email   String?                                                 @db.VarChar(255)
+  application_member_contact String?                                                 @db.VarChar(255)
+  booking_date               DateTime?                                               @db.DateTime(0)
+  est_end_date               DateTime?                                               @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  number_of_applicant        Int?
+  nationality                String?                                                 @db.VarChar(255)
+  status                     agent_sightseeing_main_application_members_status       @default(Pending)
+  created_at                 DateTime                                                @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime                                                @default(now()) @db.Timestamp(0)
+  country_id                 Int?
+  payment_type               agent_sightseeing_main_application_members_payment_type @default(Wallet)
+  payment_status             String?                                                 @db.VarChar(255)
+  payment_date               DateTime                                                @default(now()) @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model agent_visa_applicant_members {
+  id                            Int                                         @id
+  application_id                String                                      @unique(map: "application_id") @db.VarChar(255)
+  portal_ref_number             String?                                     @db.VarChar(55)
+  agent_id                      Int
+  main_member_id                Int
+  given_name                    String                                      @db.VarChar(255)
+  surname                       String                                      @db.VarChar(255)
+  gender                        String                                      @db.VarChar(255)
+  birth_place                   String                                      @db.VarChar(255)
+  birthdate                     String                                      @db.VarChar(255)
+  age_group                     String                                      @db.VarChar(255)
+  passport_number               String                                      @db.VarChar(255)
+  passport_issue_date           String                                      @db.VarChar(255)
+  passport_expiry_date          String                                      @db.VarChar(255)
+  father_name                   String                                      @db.VarChar(255)
+  mother_name                   String                                      @db.VarChar(255)
+  relation                      String                                      @db.VarChar(50)
+  designation                   String                                      @db.VarChar(255)
+  nationality                   String                                      @db.VarChar(255)
+  upload_photo                  String?                                     @db.MediumText
+  passport_front_photo          String?                                     @db.MediumText
+  passport_back_photo           String?                                     @db.MediumText
+  visa_copy                     String?                                     @db.MediumText
+  cfm_tkt_copy                  String?                                     @db.MediumText
+  bank_statement                String?                                     @db.MediumText
+  cfm_hotel_booking             String?                                     @db.MediumText
+  pan_card                      String?                                     @db.MediumText
+  host_id_card                  String?                                     @db.MediumText
+  invitation_letter             String?                                     @db.MediumText
+  covering_letter               String?                                     @db.MediumText
+  yellow_fever_vc               String?                                     @db.MediumText
+  suptg1                        String?                                     @db.MediumText
+  suptg2                        String?                                     @db.MediumText
+  travel_itinerary              String?                                     @db.MediumText
+  company_registration_copy     String?                                     @db.MediumText
+  birth_certificate_if_minor    String?                                     @db.MediumText
+  covid_vaccination_certificate String?                                     @db.MediumText
+  travel_insurance              String?                                     @db.MediumText
+  health_insurance              String?                                     @db.MediumText
+  usa_uk_valid_visa             String?                                     @db.MediumText
+  other_country_valid_visa      String?                                     @db.MediumText
+  port_of_entry_and_exit        String?                                     @db.MediumText
+  vaccination_certificate       String?                                     @db.MediumText
+  local_address_proof           String?                                     @db.MediumText
+  suptg_1                       String?                                     @db.MediumText
+  suptg_2                       String?                                     @db.MediumText
+  suptg_3                       String?                                     @db.MediumText
+  applicant_covering_letter     String?                                     @db.MediumText
+  aadhar_card                   String?                                     @db.MediumText
+  profession_proof              String?                                     @db.MediumText
+  guarantee_letter              String?                                     @db.VarChar(255)
+  tour_plan                     String?                                     @db.MediumText
+  meeting_schedule              String?                                     @db.MediumText
+  business_documents            String?                                     @db.MediumText
+  concent_documents             String?                                     @db.MediumText
+  family_documents              String?                                     @db.MediumText
+  return_visa_permit            String?                                     @db.MediumText
+  created_at                    DateTime                                    @default(now()) @db.Timestamp(0)
+  updated_at                    DateTime                                    @default(now()) @db.Timestamp(0)
+  payment_status                agent_visa_applicant_members_payment_status @default(dbgenerated("0"))
+  visa_status                   agent_visa_applicant_members_visa_status    @default(dbgenerated("0"))
+  chd_visa_status               String?                                     @db.MediumText
+  notes                         String?                                     @db.MediumText
+  accept_reject_notes           String?                                     @db.MediumText
+  op_team_notes                 String?                                     @db.MediumText
+}
+
+model agent_visa_charges {
+  id                 Int  @id
+  agent_id           Int?
+  country_id         Int?
+  visa_type_id       Int?
+  normal_cost        Int?
+  express_cost       Int?
+  super_express_cost Int?
+}
+
+model agents {
+  id                         Int           @id @db.UnsignedInt
+  user_id                    String        @db.VarChar(255)
+  name                       String
+  contact_person             String?       @db.VarChar(255)
+  email                      String        @unique(map: "agents_email_unique")
+  password                   String
+  agent_phone                String?       @db.VarChar(50)
+  msn_id                     String?       @db.VarChar(255)
+  agent_address              String?       @db.Text
+  agent_country              String?       @db.VarChar(255)
+  agent_state                String?       @db.VarChar(255)
+  agent_city                 String?       @db.VarChar(255)
+  agent_zip_code             String?       @db.VarChar(255)
+  agency_name                String?       @db.VarChar(255)
+  agency_phone_no            String?       @db.VarChar(255)
+  gstin_no                   String?       @db.VarChar(255)
+  pan_card                   String?       @db.VarChar(255)
+  is_agent                   Boolean       @default(false)
+  remember_token             String?       @db.VarChar(100)
+  view_password              String?       @db.VarChar(255)
+  gst_document               String?       @db.VarChar(255)
+  pancard_document           String?       @db.VarChar(255)
+  indemnity_letter_document  String?       @db.VarChar(255)
+  authorised_sig_id_document String?       @db.VarChar(255)
+  logo                       String?       @db.VarChar(255)
+  status                     agents_status @default(Inactive)
+  created_at                 DateTime?     @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime?     @db.Timestamp(0)
+}
+
+model airlines {
+  id           Int     @id
+  name         String? @db.VarChar(255)
+  main_cost    Int?
+  status       Int     @default(1)
+  general_info String? @db.MediumText
+  doc_required String? @db.MediumText
+  imp_note     String? @db.MediumText
+}
+
+model airport_meetnassist {
+  id                  Int                        @id
+  offer_id            String?                    @db.VarChar(255)
+  name                String                     @db.VarChar(255)
+  description         String                     @db.MediumText
+  short_description   String?                    @db.MediumText
+  inclusion           String?                    @db.MediumText
+  exclusion           String?                    @db.MediumText
+  amount              String?                    @db.VarChar(255)
+  offer_cost          String?                    @db.VarChar(255)
+  status              airport_meetnassist_status
+  created_at          DateTime                   @default(now()) @db.DateTime(0)
+  updated_at          DateTime?                  @db.DateTime(0)
+  country_name        String                     @db.VarChar(255)
+  country_code        String                     @db.VarChar(255)
+  country_id          Int?
+  airline_id          Int?
+  image               String                     @db.MediumText
+  country_flag        String                     @db.MediumText
+  starting_from       String                     @db.VarChar(255)
+  cancellation_policy String?                    @db.MediumText
+  payment_policy      String?                    @db.MediumText
+  t_n_c               String?                    @db.MediumText
+  document            String?                    @db.VarChar(255)
+}
+
+model airport_reviews {
+  id           Int     @id
+  agent_id     Int?
+  agent_name   String? @db.VarChar(255)
+  agent_email  String? @db.VarChar(255)
+  package_id   Int?
+  package_name String? @db.VarChar(255)
+  county_id    Int?
+  country_code String? @db.VarChar(255)
+  package_desc String? @db.MediumText
+  review       String? @db.MediumText
+  status       Int?    @default(0)
+}
+
+model airportmna_faqs {
+  id            Int     @id
+  airportmna_id Int?
+  faq_question  String? @db.VarChar(500)
+  faq_answer    String? @db.VarChar(2000)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model assigned_visa_status {
+  id                   Int                               @id
+  application_id       String                            @db.VarChar(255)
+  candidate_id         Int
+  assigned_status      String                            @default("0") @db.VarChar(11)
+  visa_document        String                            @db.Text
+  insurance_document   String                            @db.Text
+  is_processed         assigned_visa_status_is_processed @default(dbgenerated("0"))
+  is_uploaded          assigned_visa_status_is_uploaded  @default(dbgenerated("0"))
+  is_approved          assigned_visa_status_is_approved  @default(dbgenerated("0"))
+  created_at           DateTime                          @default(now()) @db.Timestamp(0)
+  updated_at           DateTime                          @default(now()) @db.Timestamp(0)
+  document_uploaded_at String?                           @db.VarChar(255)
+}
+
+model bhraman_charges {
+  id         Int                     @id
+  amount     Float                   @db.Float
+  status     bhraman_charges_status? @default(Active)
+  created_at DateTime?               @default(now()) @db.Timestamp(0)
+  updated_at DateTime?               @db.Timestamp(0)
+}
+
+model check_alter {
+  id     Int     @id
+  mobile String? @db.VarChar(13)
+}
+
+model child_application {
+  id                     Int                            @id
+  application_id         String?                        @db.VarChar(255)
+  agent_id               Int
+  country_id             Int
+  purpose_of_travel_id   Int
+  visa_type_id           Int
+  insurance_type_id      Int
+  processing_category_id Int
+  nationality_id         Int
+  adult_visa_charge      Int?
+  visa_cost              Int?
+  express_cost           Int?
+  insurance_cost         Int?
+  service_charge         Int?
+  total_cost             Int?
+  total_service_charge   Int?
+  status                 child_application_status?      @default(Active)
+  created_at             DateTime?                      @default(now()) @db.Timestamp(0)
+  updated_at             DateTime?                      @db.Timestamp(0)
+  payment_type           child_application_payment_type @default(Wallet)
+  payment_status         String?                        @default("0") @db.VarChar(255)
+  payment_date           DateTime                       @default(now()) @db.Timestamp(0)
+}
+
+model child_uploaded_visa_documents {
+  id                   Int      @id
+  application_id       String   @db.VarChar(255)
+  child_ref_no         String?  @db.VarChar(255)
+  visa_document        String?  @db.Text
+  insurance_document   String?  @db.Text
+  created_at           DateTime @default(now()) @db.Timestamp(0)
+  updated_at           DateTime @default(now()) @db.Timestamp(0)
+  document_uploaded_at String?  @db.VarChar(255)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model child_visa_applicant_members {
+  id                            Int                                          @id
+  parent_application_id         String                                       @db.VarChar(255)
+  application_reference_id      Int
+  agent_id                      Int
+  main_member_id                Int?
+  given_name                    String                                       @db.VarChar(255)
+  surname                       String                                       @db.VarChar(255)
+  gender                        String                                       @db.VarChar(255)
+  birth_place                   String                                       @db.VarChar(255)
+  birthdate                     String                                       @db.VarChar(255)
+  age_group                     String                                       @db.VarChar(255)
+  passport_number               String                                       @db.VarChar(255)
+  passport_issue_date           String                                       @db.VarChar(255)
+  passport_expiry_date          String                                       @db.VarChar(255)
+  guardian_name                 String                                       @db.VarChar(255)
+  relashionship                 String                                       @db.VarChar(255)
+  designation                   String                                       @db.VarChar(255)
+  nationality                   String                                       @db.VarChar(255)
+  upload_photo                  String?                                      @db.MediumText
+  passport_front_photo          String?                                      @db.MediumText
+  passport_back_photo           String?                                      @db.MediumText
+  visa_copy                     String?                                      @db.MediumText
+  cfm_tkt_copy                  String?                                      @db.MediumText
+  bank_statement                String?                                      @db.MediumText
+  cfm_hotel_booking             String?                                      @db.MediumText
+  pan_card                      String?                                      @db.MediumText
+  host_id_card                  String?                                      @db.MediumText
+  invitation_letter             String?                                      @db.MediumText
+  covering_letter               String?                                      @db.MediumText
+  yellow_fever_vc               String?                                      @db.MediumText
+  suptg1                        String?                                      @db.MediumText
+  suptg2                        String?                                      @db.MediumText
+  travel_itinerary              String?                                      @db.MediumText
+  company_registration_copy     String?                                      @db.MediumText
+  birth_certificate_if_minor    String?                                      @db.MediumText
+  covid_vaccination_certificate String?                                      @db.MediumText
+  travel_insurance              String?                                      @db.MediumText
+  health_insurance              String?                                      @db.MediumText
+  usa_uk_valid_visa             String?                                      @db.MediumText
+  other_country_valid_visa      String?                                      @db.MediumText
+  port_of_entry_and_exit        String?                                      @db.MediumText
+  vaccination_certificate       String?                                      @db.MediumText
+  local_address_proof           String?                                      @db.MediumText
+  suptg_1                       String?                                      @db.MediumText
+  suptg_2                       String?                                      @db.MediumText
+  suptg_3                       String?                                      @db.MediumText
+  applicant_covering_letter     String?                                      @db.MediumText
+  aadhar_card                   String?                                      @db.MediumText
+  profession_proof              String?                                      @db.MediumText
+  guarantee_letter              String?                                      @db.VarChar(255)
+  chd_normal_cost               String?                                      @db.VarChar(255)
+  chd_normal_cost_male_ecr      String?                                      @db.VarChar(55)
+  chd_normal_cost_male_ecnr     String?                                      @db.VarChar(55)
+  chd_normal_cost_female_ecr    String?                                      @db.VarChar(55)
+  chd_normal_cost_female_ecnr   String?                                      @db.VarChar(55)
+  chd_express_cost              String?                                      @db.VarChar(255)
+  chd_super_express_cost        String?                                      @db.VarChar(255)
+  chd_insurance_cost            String?                                      @db.VarChar(255)
+  chd_service_charge            String?                                      @db.VarChar(255)
+  chd_gst                       String?                                      @db.VarChar(255)
+  total_visa_cost               String?                                      @db.VarChar(255)
+  created_at                    DateTime                                     @default(now()) @db.Timestamp(0)
+  updated_at                    DateTime                                     @default(now()) @db.Timestamp(0)
+  payment_status                child_visa_applicant_members_payment_status  @default(dbgenerated("0"))
+  chd_visa_status               child_visa_applicant_members_chd_visa_status @default(dbgenerated("0"))
+  chd_accept_reject_notes       String?                                      @db.MediumText
+}
+
+model cities {
+  id         Int       @id @db.UnsignedInt
+  city_id    Int?      @default(0)
+  city_name  String    @db.VarChar(30)
+  state_id   Int
+  is_default Int?      @default(0)
+  is_active  Int       @default(1)
+  sort_order Int       @default(9999)
+  lang       String    @default("en") @db.VarChar(10)
+  created_at DateTime  @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model company_profile {
+  id               Int                    @id
+  company_name     String                 @db.VarChar(255)
+  address_one      String                 @db.Text
+  address_two      String                 @db.Text
+  city             String                 @db.VarChar(255)
+  state            String                 @db.VarChar(255)
+  gst_state_code   String                 @db.VarChar(55)
+  pincode          String                 @db.VarChar(55)
+  telephone        String                 @db.VarChar(55)
+  email_id         String                 @db.VarChar(55)
+  web_url          String                 @db.VarChar(255)
+  cin_no           String                 @db.VarChar(255)
+  pan_no           String                 @db.VarChar(255)
+  gst_no           String                 @db.VarChar(255)
+  bank_name        String                 @db.VarChar(255)
+  bank_address     String                 @db.VarChar(255)
+  ifsc_code        String                 @db.VarChar(255)
+  ac_no            String                 @db.VarChar(255)
+  term_conditions  String                 @db.Text
+  term_conditions2 String                 @db.Text
+  term_conditions3 String                 @db.Text
+  term_conditions4 String                 @db.Text
+  term_conditions5 String                 @db.Text
+  status           company_profile_status @default(dbgenerated("0"))
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model country {
+  id                  Int                  @id
+  name                String               @db.VarChar(255)
+  slug                String?              @db.VarChar(255)
+  currency_name       String?              @db.VarChar(255)
+  currency_symbol     String?              @db.VarChar(255)
+  roe                 Float?               @db.Float
+  otb_cost            Int?
+  status              country_status?      @default(Active)
+  created_at          DateTime?            @default(now()) @db.Timestamp(0)
+  updated_at          DateTime?            @db.Timestamp(0)
+  general_information String?              @db.MediumText
+  overstays           String?              @db.MediumText
+  documents_required  String?              @db.MediumText
+  important_note      String?              @db.MediumText
+  terms_conditions    String?              @db.MediumText
+  visa_image          String?              @db.VarChar(255)
+  flag_image          String?              @db.VarChar(255)
+  country_banner      String?              @db.VarChar(255)
+  country_type        country_country_type @default(dbgenerated("0"))
+}
+
+model country_airline_cost {
+  id         Int  @id
+  country_id Int?
+  airline_id Int?
+  main_cost  Int?
+}
+
+model customer_application {
+  id                     Int                         @id
+  application_id         String                      @db.VarChar(255)
+  customer_id            Int
+  country_id             Int
+  purpose_of_travel_id   Int
+  visa_type_id           Int
+  insurance_type_id      Int
+  processing_category_id Int
+  nationality_id         Int
+  visa_cost              Int
+  express_cost           Int
+  insurance_cost         Int
+  total_cost             Int
+  status                 customer_application_status
+  created_at             DateTime                    @default(now()) @db.Timestamp(0)
+  updated_at             DateTime                    @default(now()) @db.Timestamp(0)
+}
+
+model customer_application_orders {
+  id                         Int                                @id
+  customer_id                Int?
+  application_id             Int?
+  main_member_application_id Int?
+  no_of_applicant            Int?
+  total_cost_paid            Int?
+  service_charge             Int?
+  invoice_id                 String?                            @db.VarChar(255)
+  invoice_name               String?                            @db.VarChar(255)
+  visa_upload_file           String?                            @db.VarChar(255)
+  status                     customer_application_orders_status @default(Process)
+  created_at                 DateTime                           @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime                           @default(now()) @db.Timestamp(0)
+}
+
+model customer_main_application_members {
+  id                         Int       @id
+  application_id             Int?
+  customer_id                Int?
+  visa_country               Int?
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  est_start_date             DateTime? @db.DateTime(0)
+  est_end_date               DateTime? @db.DateTime(0)
+  application_visa_type      Int?
+  nationality                String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model customer_offer_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model customer_offer_main_application_members {
+  id                         Int                                            @id
+  application_id             String?                                        @db.VarChar(255)
+  customer_id                Int?
+  package_id                 Int?
+  package_name               String?                                        @db.VarChar(255)
+  package_inclusion          String?                                        @db.MediumText
+  package_exclusion          String?                                        @db.MediumText
+  package_description        String?                                        @db.MediumText
+  application_member_name    String?                                        @db.VarChar(255)
+  application_member_email   String?                                        @db.VarChar(255)
+  application_member_contact String?                                        @db.VarChar(255)
+  booking_date               DateTime?                                      @db.DateTime(0)
+  est_end_date               DateTime?                                      @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  number_of_applicant        Int?
+  nationality                String?                                        @db.VarChar(255)
+  status                     customer_offer_main_application_members_status @default(Pending)
+  created_at                 DateTime                                       @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime                                       @default(now()) @db.Timestamp(0)
+  country_id                 Int?
+}
+
+model customer_otb_applicant_members {
+  id                   Int       @id
+  application_id       Int?
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(255)
+  birthdate            DateTime? @db.DateTime(0)
+  pnr_no               String?   @db.VarChar(255)
+  pan_card_no          String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  visa_file_upload     String?   @db.VarChar(255)
+  from_ticket_file     String?   @db.VarChar(255)
+  to_ticket_file       String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model customer_otb_application {
+  id              Int       @id
+  customer_id     Int?
+  application_id  String?   @db.VarChar(255)
+  country_id      Int?
+  country_cost    Int?
+  airline_id      Int?
+  airline_cost    Int?
+  date_of_journey DateTime? @db.DateTime(0)
+  total_cost      Int?
+  status          Int?      @default(1)
+  created_at      DateTime  @default(now()) @db.Timestamp(0)
+  updated_at      DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model customer_otb_application_orders {
+  id                         Int                                    @id
+  customer_id                Int?
+  application_id             Int?
+  main_member_application_id Int?
+  no_of_applicant            Int?
+  total_cost_paid            Int?
+  invoice_id                 String?                                @db.VarChar(255)
+  invoice_name               String?                                @db.VarChar(255)
+  service_charge             Int?
+  status                     customer_otb_application_orders_status @default(Process)
+  created_at                 DateTime                               @default(now()) @db.Timestamp(0)
+}
+
+model customer_otb_main_application_members {
+  id                         Int       @id
+  application_id             Int?
+  customer_id                Int?
+  otb_country                Int?
+  otb_airline                Int?
+  date_of_journey            DateTime? @db.DateTime(0)
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model customer_package_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model customer_package_application_orders {
+  id                         Int                                        @id
+  customer_id                Int?
+  application_id             String?                                    @db.VarChar(255)
+  main_member_application_id Int?
+  no_of_applicant            Int?
+  package_id                 Int?
+  country_id                 Int?
+  package_budget_id          Int?
+  total_cost_paid            Int?
+  invoice_id                 String?                                    @db.VarChar(255)
+  invoice_name               String?                                    @db.VarChar(255)
+  service_charge             Int?
+  status                     customer_package_application_orders_status @default(Process)
+  created_at                 DateTime                                   @default(now()) @db.Timestamp(0)
+}
+
+model customer_package_main_application_members {
+  id                         Int       @id
+  application_id             String?   @db.VarChar(255)
+  customer_id                Int?
+  package_id                 Int?
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  booking_date               DateTime? @db.DateTime(0)
+  est_end_date               DateTime? @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  nationality                String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime  @default(now()) @db.Timestamp(0)
+  package_name               String?   @db.MediumText
+  package_inclusion          String?   @db.MediumText
+  package_exclusion          String?   @db.MediumText
+  package_description        String?   @db.MediumText
+  budget                     String?   @db.MediumText
+  number_of_applicant        String    @db.MediumText
+  country_id                 Int
+}
+
+model customer_paper_visa_application {
+  id                         Int      @id
+  application_id             String   @db.MediumText
+  customer_id                String   @db.MediumText
+  country_id                 String   @db.MediumText
+  purpose_of_travel_id       String   @db.MediumText
+  visa_type_id               String   @db.MediumText
+  insurance_type_id          String?  @db.MediumText
+  processing_category_id     String   @db.MediumText
+  nationality_id             String?  @db.MediumText
+  visa_cost                  String   @db.MediumText
+  express_cost               String   @db.MediumText
+  insurance_cost             String   @db.MediumText
+  total_cost                 String   @db.MediumText
+  application_member_name    String   @db.MediumText
+  application_member_email   String   @db.MediumText
+  application_member_contact String   @db.MediumText
+  est_start_date             String   @db.MediumText
+  est_end_date               String   @db.MediumText
+  application_visa_type      String   @db.MediumText
+  nationality                String?  @db.MediumText
+  first_name                 String   @db.MediumText
+  last_name                  String   @db.MediumText
+  gender                     String   @db.MediumText
+  birthdate                  String   @db.MediumText
+  country_res                String   @db.MediumText
+  passport_issue_date        String   @db.MediumText
+  passport_expiry_date       String   @db.MediumText
+  passport                   String   @db.MediumText
+  upload_photo               String   @db.MediumText
+  passport_front_photo       String   @db.MediumText
+  passport_back_photo        String   @db.MediumText
+  aadhar_card                String   @db.MediumText
+  pan_card                   String   @db.MediumText
+  address_proof              String   @db.MediumText
+  profession_proof           String   @db.MediumText
+  created_at                 DateTime @default(now()) @db.Timestamp(0)
+}
+
+model customer_paper_visa_apply {
+  id           Int    @id
+  name         String @db.MediumText
+  email        String @db.MediumText
+  phone        String @db.MediumText
+  message      String @db.MediumText
+  country_name String @db.MediumText
+}
+
+model customer_sightseeing_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model customer_sightseeing_main_application_members {
+  id                         Int                                                  @id
+  application_id             String?                                              @db.VarChar(255)
+  customer_id                Int?
+  package_id                 Int?
+  package_name               String?                                              @db.VarChar(255)
+  other_package              String?                                              @db.VarChar(255)
+  package_inclusion          String?                                              @db.MediumText
+  package_exclusion          String?                                              @db.MediumText
+  package_description        String?                                              @db.MediumText
+  application_member_name    String?                                              @db.VarChar(255)
+  application_member_email   String?                                              @db.VarChar(255)
+  application_member_contact String?                                              @db.VarChar(255)
+  booking_date               DateTime?                                            @db.DateTime(0)
+  est_end_date               DateTime?                                            @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  number_of_applicant        Int?
+  nationality                String?                                              @db.VarChar(255)
+  status                     customer_sightseeing_main_application_members_status @default(Pending)
+  created_at                 DateTime                                             @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime                                             @default(now()) @db.Timestamp(0)
+  country_id                 Int?
+}
+
+model customer_visa_applicant_members {
+  id                   Int       @id
+  application_id       Int?
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model customized_visa_agent_charges {
+  id                 Int                                        @id
+  visa_agent_rec_id  Int
+  agent_id           Int?
+  country_id         Int?
+  visa_type_id       Int?
+  master_age_id      Int
+  currency_name      String?                                    @db.VarChar(255)
+  country_roe_cost   Int?
+  currency_cost      Int?
+  normal_cost        Int?
+  express_cost       Int?
+  super_express_cost Int?
+  status             customized_visa_agent_charges_status       @default(Active)
+  type               String                                     @db.VarChar(100)
+  country_type       customized_visa_agent_charges_country_type
+}
+
+model documents_required {
+  id            Int     @id
+  document_name String? @db.VarChar(255)
+  status        Int     @default(1)
+}
+
+model failed_jobs {
+  id         BigInt   @id @db.UnsignedBigInt
+  connection String   @db.Text
+  queue      String   @db.Text
+  payload    String   @db.LongText
+  exception  String   @db.LongText
+  failed_at  DateTime @default(now()) @db.Timestamp(0)
+}
+
+model flow_masters {
+  id             Int       @id
+  orgnization_id Int
+  flow_name      String    @db.VarChar(255)
+  status         String    @default("Active") @db.VarChar(15)
+  is_complete    Int       @default(0)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+}
+
+model government_charges {
+  id         Int                        @id
+  country_id Int
+  amount     Float                      @db.Float
+  status     government_charges_status? @default(Active)
+  created_at DateTime?                  @default(now()) @db.Timestamp(0)
+  updated_at DateTime?                  @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model insurance_charges {
+  id                Int  @id
+  insurance_id      Int?
+  country_id        Int?
+  visa_category_id  Int
+  visa_type_id      Int?
+  purpose_of_travel Int?
+  age_group_id      Int?
+  insurance_cost    Int?
+  status            Int  @default(1)
+  delete_status     Int  @default(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model insurance_type {
+  id            Int                    @id
+  name          String                 @db.VarChar(255)
+  status        insurance_type_status? @default(Active)
+  delete_status Int                    @default(0)
+  created_at    DateTime?              @default(now()) @db.Timestamp(0)
+  updated_at    DateTime?              @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model main_visa_type {
+  id                     Int                    @id
+  country_id             Int
+  visa_category_id       Int
+  master_age_id          Int
+  name                   String                 @db.VarChar(255)
+  purpose_id             String                 @db.VarChar(55)
+  processing_category_id String                 @db.VarChar(255)
+  country_roe            String                 @db.VarChar(55)
+  currency               String                 @db.VarChar(55)
+  normal_cost            String                 @db.VarChar(255)
+  child_cost             String                 @default("0") @db.VarChar(255)
+  express_cost           String                 @db.VarChar(255)
+  super_express_cost     String                 @db.VarChar(255)
+  country_type           Int
+  created_at             DateTime?              @default(now()) @db.Timestamp(0)
+  updated_at             DateTime               @default(now()) @db.Timestamp(0)
+  status                 main_visa_type_status? @default(Active)
+}
+
+model master_package {
+  id                  Int                   @id
+  country_id          Int?
+  name                String                @db.VarChar(255)
+  description         String                @db.MediumText
+  short_description   String?               @db.MediumText
+  amount              String?               @db.VarChar(255)
+  customer_cost       Int?
+  agent_cost          Int?
+  status              master_package_status @default(Active)
+  created_at          DateTime              @default(now()) @db.DateTime(0)
+  updated_at          DateTime?             @db.DateTime(0)
+  country_name        String?               @db.VarChar(255)
+  country_code        String?               @db.VarChar(255)
+  image               String?               @db.MediumText
+  country_flag        String?               @db.MediumText
+  starting_from       String?               @db.VarChar(255)
+  pacakge_inclusion   String?               @db.MediumText
+  pacakge_exclusion   String?               @db.MediumText
+  package_overview    String?               @db.MediumText
+  package_location    String?               @db.VarChar(255)
+  package_days        String?               @db.VarChar(255)
+  package_banner      String?               @db.VarChar(255)
+  cancellation_policy String?               @db.MediumText
+  payment_policy      String?               @db.MediumText
+  t_n_c               String?               @db.MediumText
+  document            String?               @db.VarChar(255)
+}
+
+model migrations {
+  id        Int    @id @db.UnsignedInt
+  migration String
+  batch     Int
+}
+
+model nationality {
+  id         Int                 @id
+  name       String              @db.VarChar(255)
+  status     nationality_status? @default(Active)
+  created_at DateTime?           @default(now()) @db.Timestamp(0)
+  updated_at DateTime?           @db.Timestamp(0)
+}
+
+model new_users {
+  id                BigInt    @id
+  user_id           String    @db.Text
+  name              String
+  email             String    @unique(map: "users_email_unique")
+  email_verified_at DateTime? @db.Timestamp(0)
+  password          String
+  remember_token    String?   @db.VarChar(100)
+  mobile_no         String?   @db.VarChar(50)
+  country           String?   @db.VarChar(255)
+  state_id          Int
+  city_id           Int
+  address_line1     String?   @db.VarChar(255)
+  address_line2     String?   @db.VarChar(255)
+  pincode           String?   @db.VarChar(255)
+  gstin_no          String    @db.VarChar(55)
+  pan_card          String    @db.VarChar(55)
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+}
+
+model offer_reviews {
+  id           Int     @id
+  agent_id     Int?
+  agent_name   String? @db.VarChar(255)
+  agent_email  String? @db.VarChar(255)
+  offer_id     Int?
+  offer_name   String? @db.VarChar(255)
+  county_id    Int?
+  country_code String? @db.VarChar(255)
+  offer_desc   String? @db.MediumText
+  review       String? @db.MediumText
+  status       Int     @default(0)
+}
+
+model offers {
+  id                  Int           @id
+  offer_id            String?       @db.VarChar(255)
+  name                String        @db.VarChar(255)
+  description         String        @db.MediumText
+  short_description   String?       @db.MediumText
+  inclusion           String?       @db.MediumText
+  exclusion           String?       @db.MediumText
+  amount              String?       @db.VarChar(255)
+  offer_cost          String?       @db.VarChar(255)
+  status              offers_status
+  created_at          DateTime      @default(now()) @db.DateTime(0)
+  updated_at          DateTime?     @db.DateTime(0)
+  country_name        String        @db.VarChar(255)
+  country_code        String        @db.VarChar(255)
+  country_id          Int?
+  image               String        @db.MediumText
+  country_flag        String        @db.MediumText
+  starting_from       String        @db.VarChar(255)
+  cancellation_policy String?       @db.MediumText
+  payment_policy      String?       @db.MediumText
+  t_n_c               String?       @db.MediumText
+  document            String?       @db.VarChar(255)
+}
+
+model offers_faqs {
+  id           Int     @id
+  offer_id     Int?
+  faq_question String? @db.VarChar(500)
+  faq_answer   String? @db.VarChar(2000)
+}
+
+model online_agent_visa_payment {
+  id         Int                              @id
+  agent_id   Int?
+  trans_id   String?                          @db.VarChar(255)
+  amount     Float?                           @db.Float
+  status     online_agent_visa_payment_status @default(Success)
+  created_at DateTime                         @default(now()) @db.Timestamp(0)
+}
+
+model operators {
+  id               Int              @id @db.UnsignedInt
+  name             String
+  email            String           @unique(map: "operators_email_unique")
+  phone_no         String?          @db.VarChar(255)
+  unique_auth_id   String?          @db.VarChar(255)
+  password         String
+  view_password    String?          @db.VarChar(255)
+  detailed_address String?          @db.VarChar(255)
+  is_operator      Boolean          @default(false)
+  remember_token   String?          @db.VarChar(100)
+  status           operators_status @default(Inactive)
+  created_at       DateTime?        @db.Timestamp(0)
+  updated_at       DateTime?        @db.Timestamp(0)
+}
+
+model package_budget {
+  id             Int     @id
+  package_id     Int?
+  budget_title   String? @db.VarChar(500)
+  budget_cost    Int?
+  agent_cost     Int?
+  budget_details String? @db.VarChar(500)
+  status         Int     @default(1)
+}
+
+model package_faqs {
+  id           Int     @id
+  package_id   Int?
+  faq_question String? @db.VarChar(500)
+  faq_answer   String? @db.VarChar(2000)
+}
+
+model package_gallery {
+  id           Int     @id
+  package_id   Int?
+  image_upload String? @db.VarChar(255)
+  image_title  String? @db.VarChar(255)
+  status       Int     @default(1)
+}
+
+model package_reviews {
+  id           Int     @id
+  agent_id     Int?
+  agent_name   String? @db.VarChar(255)
+  agent_email  String? @db.VarChar(255)
+  package_id   Int?
+  package_name String? @db.VarChar(255)
+  county_id    Int?
+  country_code String? @db.VarChar(255)
+  package_desc String? @db.MediumText
+  review       String? @db.MediumText
+  status       Int     @default(0)
+}
+
+model pages {
+  page_id               Int            @id
+  page_title            String         @db.VarChar(250)
+  page_banner           String?        @db.VarChar(120)
+  banner_title          String?        @db.VarChar(180)
+  brief_desc            String?        @db.LongText
+  long_desc             String?        @db.LongText
+  image                 String?        @db.MediumText
+  created_at            DateTime       @default(now()) @db.Timestamp(0)
+  updated_at            DateTime       @default(now()) @db.Timestamp(0)
+  page_meta_title       String?        @db.VarChar(400)
+  page_meta_description String?        @db.LongText
+  page_meta_keywords    String?        @db.LongText
+  pgurl                 String?        @db.VarChar(250)
+  pgstatus              pages_pgstatus @default(Active)
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model password_resets {
+  email      String
+  token      String
+  created_at DateTime? @db.Timestamp(0)
+
+  @@index([email], map: "password_resets_email_index")
+  @@ignore
+}
+
+model processing_category {
+  id            Int                         @id
+  name          String                      @db.VarChar(255)
+  customer_cost Int?
+  status        processing_category_status? @default(Active)
+  created_at    DateTime?                   @default(now()) @db.Timestamp(0)
+  updated_at    DateTime?                   @db.Timestamp(0)
+}
+
+model purchased_package {
+  id                  Int                      @id
+  user_id             Int
+  package_id          Int
+  basket_id           Int?
+  razorpay_payment_id String?                  @db.VarChar(255)
+  play_count          Int                      @default(0)
+  wallet              String                   @db.VarChar(250)
+  status              purchased_package_status @default(Active)
+  created_at          DateTime                 @default(now()) @db.DateTime(0)
+  updated_at          DateTime?                @db.DateTime(0)
+
+  @@index([user_id, package_id, basket_id], map: "user_id")
+}
+
+model purpose_of_travel {
+  id         Int                       @id
+  name       String                    @db.VarChar(255)
+  status     purpose_of_travel_status? @default(Active)
+  created_at DateTime?                 @default(now()) @db.Timestamp(0)
+  updated_at DateTime?                 @db.Timestamp(0)
+}
+
+model service_charges {
+  id                Int                     @id
+  country_id        Int
+  country_name      String                  @db.VarChar(200)
+  visa_type_name    String                  @db.VarChar(155)
+  visa_mode         String                  @db.VarChar(100)
+  visa_category_id  Int
+  purpose_of_travel Int
+  service_charges   String                  @db.VarChar(255)
+  vfs_charges       String                  @db.VarChar(255)
+  status            service_charges_status? @default(Active)
+  created_at        DateTime?               @default(now()) @db.Timestamp(0)
+  updated_at        DateTime?               @db.Timestamp(0)
+}
+
+model sightseeing {
+  id                  Int                @id
+  name                String             @db.VarChar(255)
+  description         String             @db.MediumText
+  short_description   String?            @db.MediumText
+  inclusion           String?            @db.MediumText
+  exclusion           String?            @db.MediumText
+  amount              String?            @db.VarChar(255)
+  status              sightseeing_status
+  created_at          DateTime           @default(now()) @db.DateTime(0)
+  updated_at          DateTime?          @db.DateTime(0)
+  country_name        String             @db.VarChar(255)
+  country_code        String             @db.VarChar(255)
+  country_id          Int?
+  image               String             @db.MediumText
+  country_flag        String             @db.MediumText
+  starting_from       String             @db.VarChar(255)
+  sightseeing_banner  String?            @db.VarChar(255)
+  cancellation_policy String?            @db.MediumText
+  payment_policy      String?            @db.MediumText
+  t_n_c               String?            @db.MediumText
+  document            String?            @db.VarChar(255)
+}
+
+model sightseeing_faqs {
+  id             Int     @id
+  sightseeing_id Int?
+  faq_question   String? @db.VarChar(500)
+  faq_answer     String? @db.VarChar(2000)
+}
+
+model sightseeing_reviews {
+  id               Int     @id
+  agent_id         Int?
+  agent_name       String? @db.VarChar(255)
+  agent_email      String? @db.VarChar(255)
+  sightseeing_id   Int?
+  sightseeing_name String? @db.VarChar(255)
+  county_id        Int?
+  country_code     String? @db.VarChar(255)
+  sightseeing_desc String? @db.MediumText
+  review           String? @db.MediumText
+  status           Int     @default(0)
+}
+
+model sightseen_gallery {
+  id           Int      @id
+  sightseen_id Int?
+  image        String?  @db.VarChar(255)
+  image_title  String?  @db.VarChar(255)
+  status       Int      @default(1)
+  created_at   DateTime @default(now()) @db.Timestamp(0)
+}
+
+model state {
+  id         Int       @id @db.UnsignedInt
+  state_id   Int?      @default(0)
+  state_code Int?
+  state_name String    @db.VarChar(40)
+  country_id Int       @default(1)
+  is_default Int?      @default(0)
+  is_active  Int       @default(1)
+  sort_order Int       @default(9999)
+  lang       String    @default("en") @db.VarChar(10)
+  created_at DateTime  @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model sub_admins {
+  id             Int               @id @db.UnsignedInt
+  name           String
+  email          String            @unique(map: "admins_email_unique")
+  password       String
+  is_super       Boolean           @default(false)
+  remember_token String?           @db.VarChar(100)
+  status         sub_admins_status @default(Active)
+  created_at     DateTime?         @db.Timestamp(0)
+  updated_at     DateTime?         @db.Timestamp(0)
+}
+
+model subscriptions {
+  id         Int      @id
+  email_id   String?  @db.VarChar(255)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model tag_lines {
+  id                Int              @id
+  country_id        Int
+  country_name      String           @db.VarChar(255)
+  purpose_of_travel String           @db.VarChar(255)
+  tagline_title     String           @db.VarChar(255)
+  status            tag_lines_status @default(dbgenerated("0"))
+}
+
+model update_agent_airport_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_agent_offer_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_agent_otb_applicant_members {
+  id                   Int       @id
+  application_id       Int?
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(255)
+  birthdate            DateTime? @db.DateTime(0)
+  pnr_no               String?   @db.VarChar(255)
+  pan_card_no          String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  visa_file_upload     String?   @db.VarChar(255)
+  from_ticket_file     String?   @db.VarChar(255)
+  to_ticket_file       String?   @db.VarChar(255)
+  supporting_doc_1     String?   @db.VarChar(255)
+  supporting_doc_2     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_agent_otb_main_application_members {
+  id                         Int       @id
+  application_id             Int?
+  agent_id                   Int?
+  otb_country                Int?
+  otb_airline                Int?
+  date_of_journey            DateTime? @db.DateTime(0)
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_agent_package_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_agent_package_main_application_members {
+  id                         Int       @id
+  application_id             String?   @db.VarChar(255)
+  agent_id                   Int?
+  package_id                 Int?
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  booking_date               DateTime? @db.DateTime(0)
+  est_end_date               DateTime? @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  nationality                String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_agent_sightseeing_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  agent_id             Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_customer_main_application_members {
+  id                         Int       @id
+  application_id             Int?
+  customer_id                Int?
+  visa_country               Int?
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  est_start_date             DateTime? @db.DateTime(0)
+  est_end_date               DateTime? @db.DateTime(0)
+  application_visa_type      Int?
+  nationality                String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_customer_offer_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_customer_otb_applicant_members {
+  id                   Int       @id
+  application_id       Int?
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(255)
+  birthdate            DateTime? @db.DateTime(0)
+  pnr_no               String?   @db.VarChar(255)
+  pan_card_no          String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  visa_file_upload     String?   @db.VarChar(255)
+  from_ticket_file     String?   @db.VarChar(255)
+  to_ticket_file       String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_customer_otb_main_application_members {
+  id                         Int       @id
+  application_id             Int?
+  customer_id                Int?
+  otb_country                Int?
+  otb_airline                Int?
+  date_of_journey            DateTime? @db.DateTime(0)
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_customer_package_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(255)
+  nationality          String?   @db.VarChar(255)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(255)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         Int?
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_customer_package_main_application_members {
+  id                         Int       @id
+  application_id             String?   @db.VarChar(255)
+  customer_id                Int?
+  package_id                 Int?
+  application_member_name    String?   @db.VarChar(255)
+  application_member_email   String?   @db.VarChar(255)
+  application_member_contact String?   @db.VarChar(255)
+  booking_date               DateTime? @db.DateTime(0)
+  est_end_date               DateTime? @db.DateTime(0)
+  booking_for                Int?
+  package_cost               Int?
+  nationality                String?   @db.VarChar(255)
+  created_at                 DateTime  @default(now()) @db.Timestamp(0)
+  updated_at                 DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_customer_sightseeing_applicant_members {
+  id                   Int       @id
+  application_id       String?   @db.VarChar(255)
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(50)
+  nationality          String?   @db.VarChar(50)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(50)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         String?   @db.VarChar(255)
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+model update_customer_visa_applicant_members {
+  id                   Int       @id
+  application_id       Int?
+  customer_id          Int?
+  main_member_id       Int?
+  first_name           String?   @db.VarChar(255)
+  middle_name          String?   @db.VarChar(255)
+  last_name            String?   @db.VarChar(255)
+  designation          String?   @db.VarChar(255)
+  gender               String?   @db.VarChar(255)
+  nationality          String?   @db.VarChar(255)
+  birthdate            DateTime? @db.DateTime(0)
+  country_res          String?   @db.VarChar(255)
+  passport_issue_date  DateTime? @db.DateTime(0)
+  passport_expiry_date DateTime? @db.DateTime(0)
+  passport             String?   @db.VarChar(255)
+  documents_id         Int?
+  upload_photo         String?   @db.VarChar(255)
+  passport_front_photo String?   @db.VarChar(255)
+  passport_back_photo  String?   @db.VarChar(255)
+  addhar_card          String?   @db.VarChar(255)
+  pan_card             String?   @db.VarChar(255)
+  address_proof        String?   @db.VarChar(255)
+  profession_proof     String?   @db.VarChar(255)
+  created_at           DateTime  @default(now()) @db.Timestamp(0)
+  updated_at           DateTime  @default(now()) @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model updated_wallet {
+  id                     Int                        @id
+  user_id                Int
+  application_id         String?                    @db.VarChar(255)
+  credit_note_id         String?                    @db.VarChar(255)
+  invoice_id             String?                    @db.VarChar(255)
+  refund_id              String?                    @db.VarChar(255)
+  first_name             String?                    @db.VarChar(255)
+  last_name              String?                    @db.VarChar(255)
+  passport               String?                    @db.VarChar(255)
+  visa_charge            String?                    @db.VarChar(255)
+  processing_cate_charge String?                    @db.VarChar(100)
+  insurance_cost_charge  String?                    @db.VarChar(100)
+  service_charge         String?                    @db.VarChar(100)
+  total_cost_paid        String?                    @db.VarChar(100)
+  amount                 Float                      @db.Float
+  credit_type            String?                    @db.VarChar(200)
+  debit                  Int?
+  description            String?                    @db.VarChar(255)
+  credit_narration       String?                    @db.Text
+  account_type           String                     @default("credit") @db.VarChar(255)
+  balance_amount         Int?
+  debit_type             String?                    @db.VarChar(200)
+  debit_narration        String?                    @db.Text
+  status                 updated_wallet_status?     @default(Active)
+  is_refunded            updated_wallet_is_refunded @default(dbgenerated("0"))
+  refund_query           String?                    @db.Text
+  refund_ammount         String?                    @db.VarChar(255)
+  credited_by            String                     @default("Admin") @db.VarChar(255)
+  created_at             DateTime?                  @default(now()) @db.Timestamp(0)
+  updated_at             DateTime?                  @db.Timestamp(0)
+  stored_date            DateTime?                  @db.Date
+}
+
+model users {
+  id                BigInt    @id
+  name              String
+  email             String    @unique(map: "users_email_unique")
+  email_verified_at DateTime? @db.Timestamp(0)
+  password          String
+  remember_token    String?   @db.VarChar(100)
+  mobile_no         String?   @db.VarChar(50)
+  country           String?   @db.VarChar(255)
+  state             String?   @db.VarChar(255)
+  city              String?   @db.VarChar(255)
+  customer_address  String?   @db.VarChar(255)
+  customer_country  String?   @db.VarChar(255)
+  customer_zip_code String?   @db.VarChar(255)
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+}
+
+model vi_service_charges {
+  id                Int                        @id
+  country_id        Int
+  country_name      String                     @db.VarChar(200)
+  visa_type_name    String                     @db.VarChar(155)
+  visa_mode         String                     @db.VarChar(100)
+  visa_category_id  Int
+  purpose_of_travel Int
+  service_charges   String                     @db.VarChar(255)
+  vfs_charges       String                     @db.VarChar(255)
+  status            vi_service_charges_status? @default(Active)
+  created_at        DateTime?                  @default(now()) @db.Timestamp(0)
+  updated_at        DateTime?                  @db.Timestamp(0)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model vi_visa_form_validation {
+  id                                Int                            @id
+  country_id                        Int
+  country_name                      String                         @db.VarChar(255)
+  visa_type                         String                         @db.VarChar(255)
+  purpose_of_travel                 String                         @db.VarChar(255)
+  visa_validity_days                String                         @db.VarChar(50)
+  visa_validity                     String                         @db.VarChar(255)
+  stay_validity                     String                         @db.VarChar(255)
+  start_trip                        String                         @db.VarChar(255)
+  end_trip                          String                         @db.VarChar(255)
+  upload_photo                      String                         @db.VarChar(255)
+  passport_front_photo              String                         @db.VarChar(255)
+  passport_back_photo               String                         @db.VarChar(255)
+  visa_copy                         String                         @db.VarChar(255)
+  cfm_tkt_copy                      String                         @db.VarChar(255)
+  bank_statement                    String                         @db.VarChar(255)
+  cfm_hotel_booking                 String                         @db.VarChar(255)
+  pan_card                          String                         @db.VarChar(255)
+  host_id_card                      String                         @db.VarChar(255)
+  invitation_letter                 String                         @db.VarChar(255)
+  covering_letter                   String                         @db.VarChar(255)
+  yellow_fever_vc                   String                         @db.VarChar(255)
+  suptg1                            String                         @db.VarChar(255)
+  suptg2                            String                         @db.VarChar(255)
+  travel_itinerary                  String                         @db.VarChar(255)
+  company_registration_copy         String                         @db.VarChar(255)
+  birth_certificate_if_minor        String                         @db.VarChar(255)
+  covid_vaccination_certificate     String                         @db.VarChar(255)
+  travel_insurance                  String                         @db.VarChar(255)
+  health_insurance                  String                         @db.VarChar(255)
+  usa_uk_valid_visa                 String                         @db.VarChar(255)
+  other_country_valid_visa          String                         @db.VarChar(255)
+  port_of_entry_and_exit            String                         @db.VarChar(255)
+  vaccination_certificate           String                         @db.VarChar(255)
+  local_address_proof               String                         @db.VarChar(255)
+  suptg_1                           String                         @db.VarChar(255)
+  suptg_2                           String                         @db.VarChar(255)
+  suptg_3                           String                         @db.VarChar(255)
+  applicant_covering_letter         String                         @db.VarChar(255)
+  aadhar_card                       String                         @default("-") @db.VarChar(255)
+  profession_proof                  String                         @default("-") @db.VarChar(255)
+  guarantee_letter                  String                         @db.VarChar(255)
+  tour_plan                         String                         @default("-") @db.VarChar(255)
+  meeting_schedule                  String                         @default("-") @db.VarChar(255)
+  business_documents                String                         @default("-") @db.VarChar(255)
+  concent_documents                 String                         @default("-") @db.VarChar(255)
+  family_documents                  String                         @default("-") @db.VarChar(255)
+  return_visa_permit                String                         @db.VarChar(255)
+  supt1_tagline                     String                         @default("-") @db.VarChar(255)
+  supt2_tagline                     String                         @default("-") @db.VarChar(255)
+  supt3_tagline                     String                         @default("-") @db.VarChar(255)
+  company_registration_copy_tagline String                         @db.VarChar(255)
+  status                            vi_visa_form_validation_status @default(dbgenerated("0"))
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model vi_visa_processing_time {
+  id                   Int                            @id
+  country_id           Int
+  visa_type            String                         @db.VarChar(255)
+  purpose_of_travel_id String                         @db.VarChar(255)
+  normal_ptime         String                         @db.VarChar(255)
+  express_ptime        String                         @db.VarChar(255)
+  super_express_ptime  String                         @db.VarChar(255)
+  status               vi_visa_processing_time_status @default(dbgenerated("0"))
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model visa_agent_charges {
+  id               Int                             @id
+  agent_id         Int
+  country_id       Int
+  visa_category_id Int
+  status           visa_agent_charges_status       @default(Active)
+  country_type     visa_agent_charges_country_type
+  created_at       DateTime                        @default(now()) @db.Timestamp(0)
+  updated_at       DateTime                        @default(now()) @db.Timestamp(0)
+}
+
+model visa_category_masters {
+  id         Int                          @id
+  name       String                       @db.VarChar(200)
+  created_at DateTime                     @default(now()) @db.Timestamp(0)
+  updated_at DateTime                     @default(now()) @db.Timestamp(0)
+  status     visa_category_masters_status @default(dbgenerated("0"))
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model visa_form_validation {
+  id                                Int                         @id
+  country_id                        Int
+  country_name                      String                      @db.VarChar(255)
+  visa_type                         String                      @db.VarChar(255)
+  purpose_of_travel                 String                      @db.VarChar(255)
+  visa_validity_days                String                      @db.VarChar(50)
+  visa_validity                     String                      @db.VarChar(255)
+  stay_validity                     String                      @db.VarChar(255)
+  start_trip                        String                      @db.VarChar(255)
+  end_trip                          String                      @db.VarChar(255)
+  upload_photo                      String                      @db.VarChar(255)
+  passport_front_photo              String                      @db.VarChar(255)
+  passport_back_photo               String                      @db.VarChar(255)
+  visa_copy                         String                      @db.VarChar(255)
+  cfm_tkt_copy                      String                      @db.VarChar(255)
+  bank_statement                    String                      @db.VarChar(255)
+  cfm_hotel_booking                 String                      @db.VarChar(255)
+  pan_card                          String                      @db.VarChar(255)
+  host_id_card                      String                      @db.VarChar(255)
+  invitation_letter                 String                      @db.VarChar(255)
+  covering_letter                   String                      @db.VarChar(255)
+  yellow_fever_vc                   String                      @db.VarChar(255)
+  suptg1                            String                      @db.VarChar(255)
+  suptg2                            String                      @db.VarChar(255)
+  travel_itinerary                  String                      @db.VarChar(255)
+  company_registration_copy         String                      @db.VarChar(255)
+  birth_certificate_if_minor        String                      @db.VarChar(255)
+  covid_vaccination_certificate     String                      @db.VarChar(255)
+  travel_insurance                  String                      @db.VarChar(255)
+  health_insurance                  String                      @db.VarChar(255)
+  usa_uk_valid_visa                 String                      @db.VarChar(255)
+  other_country_valid_visa          String                      @db.VarChar(255)
+  port_of_entry_and_exit            String                      @db.VarChar(255)
+  vaccination_certificate           String                      @db.VarChar(255)
+  local_address_proof               String                      @db.VarChar(255)
+  suptg_1                           String                      @db.VarChar(255)
+  suptg_2                           String                      @db.VarChar(255)
+  suptg_3                           String                      @db.VarChar(255)
+  applicant_covering_letter         String                      @db.VarChar(255)
+  aadhar_card                       String                      @default("-") @db.VarChar(255)
+  profession_proof                  String                      @default("-") @db.VarChar(255)
+  guarantee_letter                  String                      @db.VarChar(255)
+  tour_plan                         String                      @default("-") @db.VarChar(255)
+  meeting_schedule                  String                      @default("-") @db.VarChar(255)
+  business_documents                String                      @default("-") @db.VarChar(255)
+  concent_documents                 String                      @default("-") @db.VarChar(255)
+  family_documents                  String                      @default("-") @db.VarChar(255)
+  return_visa_permit                String                      @db.VarChar(255)
+  supt1_tagline                     String                      @default("-") @db.VarChar(255)
+  supt2_tagline                     String                      @default("-") @db.VarChar(255)
+  supt3_tagline                     String                      @default("-") @db.VarChar(255)
+  company_registration_copy_tagline String                      @db.VarChar(255)
+  status                            visa_form_validation_status @default(dbgenerated("0"))
+}
+
+model visa_normal_charges {
+  id            Int  @id
+  country_id    Int?
+  visa_type_id  Int?
+  currency_cost Int?
+  normal_cost   Int?
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model visa_processing_time {
+  id                   Int                         @id
+  country_id           Int
+  visa_type            String                      @db.VarChar(255)
+  purpose_of_travel_id String                      @db.VarChar(255)
+  normal_ptime         String                      @db.VarChar(255)
+  express_ptime        String                      @db.VarChar(255)
+  super_express_ptime  String                      @db.VarChar(255)
+  status               visa_processing_time_status @default(dbgenerated("0"))
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model visa_type {
+  id                     Int               @id
+  country_id             Int
+  visa_category_id       Int
+  master_age_id          Int
+  name                   String            @db.VarChar(255)
+  purpose_id             String            @db.VarChar(55)
+  processing_category_id String            @db.VarChar(255)
+  country_roe            String            @db.VarChar(55)
+  currency               String            @db.VarChar(55)
+  normal_cost            String            @db.VarChar(255)
+  child_cost             String            @default("0") @db.VarChar(255)
+  express_cost           String            @db.VarChar(255)
+  super_express_cost     String            @db.VarChar(255)
+  country_type           Int
+  created_at             DateTime?         @default(now()) @db.Timestamp(0)
+  updated_at             DateTime          @default(now()) @db.Timestamp(0)
+  status                 visa_type_status? @default(Active)
+}
+
+model wallet {
+  id           Int            @id
+  user_id      Int            @unique(map: "user_id")
+  total_amount Float          @db.Float
+  status       wallet_status? @default(Active)
+  created_at   DateTime?      @default(now()) @db.Timestamp(0)
+  updated_at   DateTime?      @db.Timestamp(0)
+}
+
+model why_us {
+  id                Int           @id
+  short_description String        @db.MediumText
+  long_description  String        @db.LongText
+  image             String        @db.MediumText
+  status            why_us_status @default(Active)
+  created_at        DateTime      @default(now()) @db.Timestamp(0)
+  updated_at        DateTime?     @db.Timestamp(0)
+}
+
+enum purpose_of_travel_status {
+  Active
+  Inactive
+}
+
+enum bhraman_charges_status {
+  Active
+  Inactive
+}
+
+enum insurance_type_status {
+  Active
+  Inactive
+}
+
+enum nationality_status {
+  Active
+  Inactive
+}
+
+enum processing_category_status {
+  Active
+  Inactive
+}
+
+enum wallet_status {
+  Active
+  Inactive
+}
+
+enum government_charges_status {
+  Active
+  Inactive
+}
+
+enum age_groups_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum agent_banners_status {
+  Active
+  Inactive
+}
+
+enum agent_credit_wallet_request_status {
+  Waiting
+  Credited
+}
+
+enum visa_agent_charges_status {
+  Active
+  Inactive
+}
+
+enum visa_category_masters_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum age_masters_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum online_agent_visa_payment_status {
+  Success
+  Failed
+}
+
+enum why_us_status {
+  Active
+  Inactive
+}
+
+enum tag_lines_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum visa_agent_charges_country_type {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum sub_admins_status {
+  Active
+  Inactive
+}
+
+enum admins_status {
+  Active
+  Inactive
+}
+
+enum assigned_visa_status_is_processed {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum assigned_visa_status_is_uploaded {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum vi_visa_processing_time_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum purchased_package_status {
+  Active
+  Inactive
+}
+
+enum country_status {
+  Active
+  Inactive
+}
+
+enum visa_processing_time_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum sightseeing_status {
+  Active
+  Inactive
+}
+
+enum master_package_status {
+  Active
+  Inactive
+}
+
+enum assigned_visa_status_is_approved {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum agent_otb_application_orders_status {
+  Process
+  Confirm
+  Cancel
+  Completed
+}
+
+enum service_charges_status {
+  Active
+  Inactive
+}
+
+enum vi_service_charges_status {
+  Active
+  Inactive
+}
+
+enum offers_status {
+  Active
+  Inactive
+}
+
+enum airport_meetnassist_status {
+  Active
+  Inactive
+}
+
+enum customer_otb_application_orders_status {
+  Process
+  Confirm
+  Cancel
+  Completed
+}
+
+enum operators_status {
+  Active
+  Inactive
+}
+
+enum customer_application_orders_status {
+  Process
+  Confirm
+  Cancel
+  Completed
+}
+
+enum agent_airport_application_orders_status {
+  Process
+  Confirm
+  Cancel
+  Completed
+}
+
+enum agent_package_application_orders_status {
+  Process
+  Confirm
+  Cancel
+  Completed
+}
+
+enum agent_otb_application_orders_payment_type {
+  Online
+  Wallet
+}
+
+enum agent_offer_application_orders_status {
+  Process
+  Confirm
+  Cancel
+  Completed
+}
+
+enum customized_visa_agent_charges_status {
+  Active
+  Inactive
+}
+
+enum agent_otb_application_payment_type {
+  Online
+  Offline
+}
+
+enum customer_package_application_orders_status {
+  Process
+  Confirm
+  Cancel
+  Completed
+}
+
+enum agent_sightseeing_application_orders_status {
+  Process
+  Confirm
+  Cancel
+  Completed
+}
+
+enum pages_pgstatus {
+  Active
+  Inactive
+}
+
+enum customer_application_status {
+  Active
+  Inactive
+}
+
+enum customized_visa_agent_charges_country_type {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum agent_offer_application_orders_payment_type {
+  Online
+  Wallet
+}
+
+enum agent_airport_application_orders_payment_type {
+  Online
+  Wallet
+}
+
+enum agent_sightseeing_application_orders_payment_type {
+  Online
+  Wallet
+}
+
+enum visa_type_status {
+  Active
+  Inactive
+}
+
+enum child_application_status {
+  Active
+  Inactive
+}
+
+enum main_visa_type_status {
+  Active
+  Inactive
+}
+
+enum customer_offer_main_application_members_status {
+  Pending
+  Process
+}
+
+enum agent_offer_main_application_members_status {
+  Pending
+  Process
+}
+
+enum customer_sightseeing_main_application_members_status {
+  Pending
+  Process
+}
+
+enum agent_sightseeing_main_application_members_status {
+  Pending
+  Process
+}
+
+enum agent_airport_main_application_members_status {
+  Pending
+  Process
+}
+
+enum agent_package_main_application_members_status {
+  Pending
+  Process
+}
+
+enum country_country_type {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum child_application_payment_type {
+  Online
+  Wallet
+}
+
+enum agent_sightseeing_main_application_members_payment_type {
+  Online
+  Wallet
+}
+
+enum agent_offer_main_application_members_payment_type {
+  Online
+  Wallet
+}
+
+enum agent_application_orders_status {
+  Process
+  Posted
+  Cancel
+  Approved
+}
+
+enum updated_wallet_status {
+  Active
+  Inactive
+}
+
+enum agent_airport_main_application_members_payment_type {
+  Online
+  Wallet
+}
+
+enum company_profile_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum updated_wallet_is_refunded {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum agents_status {
+  Active
+  Inactive
+}
+
+enum agent_application_orders_payment_type {
+  Online
+  Wallet
+}
+
+enum agent_application_status {
+  Active
+  Inactive
+}
+
+enum agent_application_orders_is_refunded {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum agent_application_payment_type {
+  Online
+  Wallet
+  Pending
+}
+
+enum visa_form_validation_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum vi_visa_form_validation_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum agent_visa_applicant_members_payment_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum agent_visa_applicant_members_visa_status {
+  ZERO @map("0")
+  ONE @map("1")
+  TWO @map("2")
+  THREE @map("3")
+  FOUR @map("4")
+  FIVE @map("5")
+  SIX @map("6") 
+}
+
+enum child_visa_applicant_members_payment_status {
+  ZERO @map("0")
+  ONE @map("1")
+}
+
+enum child_visa_applicant_members_chd_visa_status {
+  ZERO @map("0")
+  ONE @map("1")
+  TWO @map("2")
+  THREE @map("3")
+  FOUR @map("4")
+  FIVE @map("5")
+  SIX @map("6")
+}
